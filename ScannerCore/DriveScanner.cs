@@ -5,7 +5,7 @@ using System.Threading;
 
 namespace ScannerCore
 {
-    public class DriveScanner
+    public class DriveScanner : IDisposable
     {
         private long _total, _occupied;
         private readonly List<string> _problematic = new List<string>();
@@ -30,6 +30,11 @@ namespace ScannerCore
             return (long) (percent*(includeFreeSpace ? _total : _occupied));
         }
 
+        public void Dispose()
+        {
+            _scanner?.Dispose();
+        }
+
         public FsItem ScanDrive(string driveName) //C:
         {
             var drive = new DriveInfo(driveName);
@@ -52,6 +57,7 @@ namespace ScannerCore
             _problematic.Clear();
             CurrentTarget = location;
             var root = new FsItem(location, 0, true);
+            _scanner?.Dispose();
             _scanner = new DirectoryScanner(useAllocationSize);
             ScanChildren(root, run);
             return root;
