@@ -366,7 +366,7 @@ namespace ScannerCore
                     IntPtr.Zero,
                     statusBlock,
                     buffer,
-                    1024*1024,
+                    1024 * 1024,
                     FileDirectoryInformation,
                     false,
                     IntPtr.Zero,
@@ -400,7 +400,7 @@ namespace ScannerCore
                 if ((info.FileAttributes & CreateFileOptions.FILE_ATTRIBUTE_REPARSE_POINT) == 0 //not symlink
                     || (info.FileAttributes & CreateFileOptions.FILE_ATTRIBUTE_OFFLINE) != 0) //or symlink to offline file
                 {
-                    var name = Marshal.PtrToStringUni(dataPtr + FileNameOffset, (int) info.FileNameLength/2);
+                    var name = Marshal.PtrToStringUni(dataPtr + FileNameOffset, (int)info.FileNameLength / 2);
                     var isDir = (info.FileAttributes & CreateFileOptions.FILE_ATTRIBUTE_DIRECTORY) > 0;
                     if (!(isDir && ((name.Length == 1 && name[0] == '.') || (name.Length == 2 && name[0] == '.' && name[1] == '.')))) //not "." or ".." pseudo-directories
                     {
@@ -409,7 +409,7 @@ namespace ScannerCore
                         processed += size;
                     }
                 }
-                dataPtr += (int) info.NextEntryOffset;
+                dataPtr += (int)info.NextEntryOffset;
             } while (info.NextEntryOffset != 0);
         }
     }
