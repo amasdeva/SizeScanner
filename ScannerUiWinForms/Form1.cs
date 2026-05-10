@@ -22,7 +22,7 @@ namespace ScannerUiWinForms
             try
             {
                 reg = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Control Panel\Cursors");
-                _cursorSize = reg !=null ? (int)reg.GetValue("CursorBaseSize") : 48;
+                _cursorSize = reg != null ? (int)reg.GetValue("CursorBaseSize") : 48;
             }
             catch
             {
@@ -32,7 +32,7 @@ namespace ScannerUiWinForms
             {
                 reg?.Dispose();
             }
-            
+
         }
 
         private DriveScanner _scanner;
@@ -46,14 +46,14 @@ namespace ScannerUiWinForms
             {
                 toolStrip1.Items.Insert(toolStrip1.Items.Count - staticItems,
                                         new ToolStripButton(driveInfo.Name, null,
-                                                            (o, ea) => LoadDrive((ToolStripItem) o)));
+                                                            (o, ea) => LoadDrive((ToolStripItem)o)));
             }
             toolStripComboBox1.SelectedIndex = 1;
             toolStripComboBox2.SelectedIndex = 4;
             splitContainer1.SplitterDistance = splitContainer1.Width - LogicalToDeviceUnits(splitContainer1.Width - splitContainer1.SplitterDistance);
         }
 
-        
+
 
         private async void LoadDrive(ToolStripItem sender)
         {
@@ -76,7 +76,7 @@ namespace ScannerUiWinForms
 
             label2.Text = Humanize.Size(root.Items[1].Size);
 
-            var percent = 0.0025f*toolStripComboBox2.SelectedIndex;
+            var percent = 0.0025f * toolStripComboBox2.SelectedIndex;
             if (toolStripComboBox1.SelectedIndex == 1)
             {
                 root.Items.RemoveRange(0, 2);
@@ -98,7 +98,7 @@ namespace ScannerUiWinForms
 
         private void timer1_Tick(object sender, EventArgs e)
         {
-            toolStripProgressBar1.Value = Math.Min((int) (_scanner.Progress*10), toolStripProgressBar1.Maximum);
+            toolStripProgressBar1.Value = Math.Min((int)(_scanner.Progress * 10), toolStripProgressBar1.Maximum);
             toolStripLabel2.Text = _scanner.CurrentScanned;
         }
 
@@ -155,7 +155,7 @@ namespace ScannerUiWinForms
         {
             var point = new DataPoint
             {
-                YValues = new[] {(double) size},
+                YValues = new[] { (double)size },
                 Tag = tag
             };
             series.Points.Add(point);
@@ -207,23 +207,30 @@ namespace ScannerUiWinForms
             return true;
         }
 
-        private static readonly FsItem Empty = new FsItem(null, 0, false) {Items = new List<FsItem>()};
+        private static readonly FsItem Empty = new FsItem(null, 0, false) { Items = new List<FsItem>() };
         private const string PlaceholderTag = "Placeholder";
 
         private void AlignDoughnuts()
         {
             for (int i = chart1.Series.Count - 1; i >= 0; i--)
             {
-                var totalVisible = chart1.Series[i].Points.Sum(p => p.Tag.Equals(PlaceholderTag) ? 0 : p.YValues[0]);
+                double totalVisible = 0;
+                foreach (var p in chart1.Series[i].Points)
+                {
+                    if (!p.Tag.Equals(PlaceholderTag))
+                    {
+                        totalVisible += p.YValues[0];
+                    }
+                }
                 if (totalVisible <= _filterThreshold)
                 {
                     chart1.Series.RemoveAt(i);
                 }
             }
-            var singleWidth = 85.0/chart1.Series.Count;
+            var singleWidth = 85.0 / chart1.Series.Count;
             for (int i = 0; i < chart1.Series.Count; i++)
             {
-                chart1.Series[i].CustomProperties = "PieStartAngle=270, DoughnutRadius=" + (int) (85 - singleWidth*i);
+                chart1.Series[i].CustomProperties = "PieStartAngle=270, DoughnutRadius=" + (int)(85 - singleWidth * i);
             }
         }
 
@@ -245,8 +252,8 @@ namespace ScannerUiWinForms
                     _lastObjects = objectUnder;
                     BuildToolTipText();
                 }
-                var offset = LogicalToDeviceUnits(_cursorSize/2);
-                toolTip1.Show(_lastTip, chart1, (int)(e.X + offset*0.75), e.Y + offset);
+                var offset = LogicalToDeviceUnits(_cursorSize / 2);
+                toolTip1.Show(_lastTip, chart1, (int)(e.X + offset * 0.75), e.Y + offset);
             }
         }
 
@@ -272,7 +279,7 @@ namespace ScannerUiWinForms
         private FsItem[] GetFsItemsArray()
         {
             return _lastObjects.Where(o => o.Object != null && o.ChartElementType == ChartElementType.DataPoint)
-                               .Select(o => ((DataPoint) o.Object).Tag as FsItem)
+                               .Select(o => ((DataPoint)o.Object).Tag as FsItem)
                                .Where(t => t != null)
                                .ToArray();
         }
@@ -319,7 +326,7 @@ namespace ScannerUiWinForms
                                  Humanize.FsItem(cached[0]));
             toolTip1.Show(builder.ToString(),
                           chart1,
-                          chart1.PointToClient(new Point(contextMenuStrip1.Left, contextMenuStrip1.Top - LogicalToDeviceUnits(52 + (int)Math.Ceiling(DeviceDpi/96.0)))));
+                          chart1.PointToClient(new Point(contextMenuStrip1.Left, contextMenuStrip1.Top - LogicalToDeviceUnits(52 + (int)Math.Ceiling(DeviceDpi / 96.0)))));
         }
 
         private void openToolStripMenuItem_Click(object sender, EventArgs e)
@@ -340,7 +347,7 @@ namespace ScannerUiWinForms
 
         private void deleteToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var path = (string) contextMenuStrip1.Tag;
+            var path = (string)contextMenuStrip1.Tag;
             int i = 0;
             if (File.Exists(path))
             {

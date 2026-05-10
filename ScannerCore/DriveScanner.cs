@@ -13,7 +13,7 @@ namespace ScannerCore
 
         public float Progress
         {
-            get { return _occupied == 0 ? 0 : _total*(float) 100/_occupied; }
+            get { return _occupied == 0 ? 0 : _total * (float)100 / _occupied; }
         }
 
         public string[] Inaccessible
@@ -27,7 +27,7 @@ namespace ScannerCore
 
         public long GetDisplayThreshold(float percent, bool includeFreeSpace)
         {
-            return (long) (percent*(includeFreeSpace ? _total : _occupied));
+            return (long)(percent * (includeFreeSpace ? _total : _occupied));
         }
 
         public FsItem ScanDrive(string driveName) //C:
@@ -64,7 +64,7 @@ namespace ScannerCore
             if (run.IsCancellationRequested) return;
 
             var scanObject = parentPath + item.Name;
-            if (scanObject[scanObject.Length-1] != Path.DirectorySeparatorChar) scanObject += Path.DirectorySeparatorChar;
+            if (scanObject[scanObject.Length - 1] != Path.DirectorySeparatorChar) scanObject += Path.DirectorySeparatorChar;
 
             CurrentScanned = scanObject;
             item.Items = _scanner.Scan(scanObject, ref _total);
