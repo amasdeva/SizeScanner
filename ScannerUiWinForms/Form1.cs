@@ -253,7 +253,7 @@ namespace ScannerUiWinForms
         private void BuildToolTipText()
         {
             var fsItems = GetFsItemsArray();
-            var list = new List<string>();
+            var list = new List<string>(fsItems.Length);
             var builder = new StringBuilder();
             for (int j = 0; j < fsItems.Length; j++)
             {
