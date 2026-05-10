@@ -393,6 +393,21 @@ namespace ScannerCore
 
         private void CheckData(IntPtr dataPtr, List<FsItem> items, ref long processed)
         {
+            int count = 0;
+            IntPtr currentPtr = dataPtr;
+            int nextOffset;
+            do
+            {
+                count++;
+                nextOffset = Marshal.ReadInt32(currentPtr);
+                currentPtr += nextOffset;
+            } while (nextOffset != 0);
+
+            if (items.Capacity < items.Count + count)
+            {
+                items.Capacity = Math.Max(items.Capacity * 2, items.Count + count);
+            }
+
             var info = new FILE_DIRECTORY_INFORMATION();
             do
             {
