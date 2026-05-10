@@ -32,7 +32,7 @@ namespace ScannerUiWinForms
             {
                 reg?.Dispose();
             }
-            
+
         }
 
         private DriveScanner _scanner;
@@ -53,7 +53,7 @@ namespace ScannerUiWinForms
             splitContainer1.SplitterDistance = splitContainer1.Width - LogicalToDeviceUnits(splitContainer1.Width - splitContainer1.SplitterDistance);
         }
 
-        
+
 
         private async void LoadDrive(ToolStripItem sender)
         {
@@ -109,12 +109,14 @@ namespace ScannerUiWinForms
             Series ser;
             if (!TryGetDataSeries(dataLevel, dataPoint, out ser)) return;
 
+            var currentTotal = _totals[ser];
+
             if (precedingObjectSize > 0)
             {
-                var delta = precedingObjectSize - _totals[ser];
+                var delta = precedingObjectSize - currentTotal;
                 if (delta > 0)
                 {
-                    AddOrExtendPlaceHolder(delta, ser);
+                    AddOrExtendPlaceHolder(delta, ser, ref currentTotal);
                 }
             }
 
@@ -122,11 +124,11 @@ namespace ScannerUiWinForms
             {
                 if (point.Size > _filterThreshold)
                 {
-                    AddPoint(ser, point.Size, point);
+                    AddPoint(ser, point.Size, point, ref currentTotal);
                 }
                 else
                 {
-                    AddOrExtendPlaceHolder(point.Size, ser);
+                    AddOrExtendPlaceHolder(point.Size, ser, ref currentTotal);
                 }
                 if (point.Items != null && point.Items.Count > 0)
                 {
@@ -134,24 +136,25 @@ namespace ScannerUiWinForms
                 }
                 precedingObjectSize += point.Size;
             }
+            _totals[ser] = currentTotal;
             LoadChartDataCollection(dataLevel + 1, Empty, precedingObjectSize);
         }
 
-        private void AddOrExtendPlaceHolder(long size, Series series)
+        private void AddOrExtendPlaceHolder(long size, Series series, ref long currentTotal)
         {
             if (series.Points.Count > 0 && series.Points[series.Points.Count - 1].Tag.Equals(PlaceholderTag))
             {
                 series.Points[series.Points.Count - 1].YValues[0] += size;
-                _totals[series] += size;
+                currentTotal += size;
             }
             else
             {
-                var point = AddPoint(series, size, PlaceholderTag);
+                var point = AddPoint(series, size, PlaceholderTag, ref currentTotal);
                 point.Color = Color.FloralWhite;
             }
         }
 
-        private DataPoint AddPoint(Series series, long size, object tag)
+        private DataPoint AddPoint(Series series, long size, object tag, ref long currentTotal)
         {
             var point = new DataPoint
             {
@@ -159,7 +162,7 @@ namespace ScannerUiWinForms
                 Tag = tag
             };
             series.Points.Add(point);
-            _totals[series] += size;
+            currentTotal += size;
             return point;
         }
 
