@@ -257,10 +257,7 @@ namespace ScannerUiWinForms
             var builder = new StringBuilder();
             for (int j = 0; j < fsItems.Length; j++)
             {
-                for (int i = j; i < fsItems.Length - 1; i++)
-                {
-                    builder.Append(">");
-                }
+                builder.Append(new string('>', fsItems.Length - 1 - j));
                 var fsItem = fsItems[j];
                 builder.AppendFormat("{0}: {1}", fsItem.Name, Humanize.FsItem(fsItem));
                 list.Add(builder.ToString());
